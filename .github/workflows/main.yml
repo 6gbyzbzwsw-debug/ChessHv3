@@ -1,0 +1,38 @@
+name: Pack CRX Extension
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install crx3 packer
+        run: npm install -g crx3
+
+      - name: Clean repo files and pack CRX
+        run: |
+          mkdir -p extension_src
+          cp -r * extension_src/
+          rm -rf extension_src/.git extension_src/.github
+          crx3 extension_src -o ChessHv3.crx -p key.pem
+
+      - name: Create Release with CRX file
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ChessHv3 v1.0.${{ github.run_number }}
+          files: ChessHv3.crx
